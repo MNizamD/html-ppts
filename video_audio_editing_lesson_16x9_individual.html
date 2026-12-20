@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Introduction to Video and Audio Editing Software</title>
+        <style>
+            :root {
+                --bg: #0b1020;
+                --panel: #17233d;
+                --panel2: #203052;
+                --ink: #f4f6ff;
+                --muted: #c0cbe0;
+                --mint: #75dfc1;
+                --blue: #91aaff;
+                --gold: #ffd47d;
+                --slide-w: min(96vw, calc((100vh - 110px) * 16 / 9));
+                --slide-h: calc(var(--slide-w) * 9 / 16);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                margin: 0;
+                min-height: 100%;
+                font-family: Arial, Helvetica, sans-serif;
+                background: var(--bg);
+                color: var(--ink);
+            }
+            body {
+                overflow: hidden;
+            }
+            .deck {
+                height: 100vh;
+                display: grid;
+                place-items: center;
+                padding: 16px 12px 76px;
+            }
+            .slide {
+                display: none;
+                position: relative;
+                width: var(--slide-w);
+                height: var(--slide-h);
+                aspect-ratio: 16/9;
+                overflow: hidden;
+                padding: clamp(18px, 3.1vw, 46px);
+                border: 1px solid #3b4b6d;
+                border-radius: 18px;
+                background:
+                    radial-gradient(circle at 90% 8%, #2a3d64 0, transparent 34%),
+                    linear-gradient(135deg, #182440, #10182a 75%);
+                box-shadow: 0 22px 70px #0008;
+            }
+            .slide.active {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: clamp(8px, 1.2vw, 16px);
+            }
+            .slide:after {
+                content: "";
+                position: absolute;
+                width: 16vw;
+                height: 16vw;
+                max-width: 190px;
+                max-height: 190px;
+                border: 1px solid #ffffff10;
+                border-radius: 50%;
+                right: -7vw;
+                bottom: -9vw;
+                pointer-events: none;
+            }
+            .kicker {
+                font-size: clamp(9px, 0.85vw, 13px);
+                font-weight: 700;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                color: var(--mint);
+            }
+            h1 {
+                font-size: clamp(25px, 3.5vw, 52px);
+                line-height: 1.04;
+                margin: 0;
+                max-width: 900px;
+            }
+            h2 {
+                font-size: clamp(20px, 2.55vw, 36px);
+                line-height: 1.08;
+                margin: 0;
+            }
+            h3 {
+                font-size: clamp(13px, 1.35vw, 19px);
+                line-height: 1.15;
+                color: var(--mint);
+                margin: 0 0 6px;
+            }
+            p,
+            li {
+                font-size: clamp(11px, 1.18vw, 17px);
+                line-height: 1.38;
+                color: var(--muted);
+            }
+            p {
+                margin: 0;
+                max-width: 920px;
+            }
+            ul,
+            ol {
+                margin: 0;
+                padding-left: 1.2em;
+            }
+            li {
+                margin: 0.22em 0;
+            }
+            .subtitle {
+                font-size: clamp(14px, 1.65vw, 23px);
+                line-height: 1.35;
+                color: #e0e8fb;
+                max-width: 800px;
+            }
+            .small {
+                font-size: clamp(9px, 0.9vw, 12px);
+                color: #9eacc8;
+            }
+            .tag {
+                display: inline-block;
+                border: 1px solid #536587;
+                border-radius: 999px;
+                padding: 5px 10px;
+                margin: 3px 5px 0 0;
+                font-size: clamp(9px, 0.85vw, 12px);
+                color: #e2eaff;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: clamp(8px, 1.1vw, 14px);
+            }
+            .grid.three {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .card {
+                min-width: 0;
+                background: #ffffff0b;
+                border: 1px solid #ffffff20;
+                border-radius: 12px;
+                padding: clamp(10px, 1.25vw, 17px);
+            }
+            .card p,
+            .card li {
+                font-size: clamp(10px, 1.05vw, 15px);
+            }
+            .callout {
+                border-left: 3px solid var(--gold);
+                padding: 8px 12px;
+                background: #ffd47912;
+                border-radius: 0 9px 9px 0;
+                color: #ffe8b5;
+                font-size: clamp(10px, 1.05vw, 15px);
+                line-height: 1.35;
+            }
+            .split {
+                display: grid;
+                grid-template-columns: 1.05fr 0.95fr;
+                gap: clamp(12px, 2vw, 26px);
+                align-items: center;
+                min-height: 0;
+            }
+            .image-placeholder {
+                min-height: 0;
+                aspect-ratio: 16/9;
+                border: 1.5px dashed #8294ba;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #ffffff0a, #ffffff03);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 10px;
+                color: #aebbd5;
+                font-size: clamp(9px, 0.9vw, 13px);
+                line-height: 1.35;
+            }
+            .image-placeholder strong {
+                display: block;
+                color: #dce6ff;
+                margin-bottom: 5px;
+            }
+            .image-placeholder code {
+                font-size: 0.9em;
+                color: var(--mint);
+            }
+            .flow {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                flex-wrap: wrap;
+            }
+            .step {
+                background: #243657;
+                border: 1px solid #52678f;
+                border-radius: 9px;
+                padding: 8px 11px;
+                font-size: clamp(10px, 1vw, 14px);
+                font-weight: 700;
+            }
+            .arrow {
+                color: var(--mint);
+                font-size: 18px;
+            }
+            .footer {
+                position: absolute;
+                left: clamp(18px, 3.1vw, 46px);
+                right: clamp(18px, 3.1vw, 46px);
+                bottom: clamp(8px, 1vw, 14px);
+                display: flex;
+                justify-content: space-between;
+                color: #8796b5;
+                font-size: clamp(8px, 0.75vw, 11px);
+            }
+            .progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 4px;
+                background: var(--mint);
+                width: 0;
+                z-index: 5;
+                transition: width 0.2s;
+            }
+            .controls {
+                position: fixed;
+                bottom: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                background: #18233b;
+                border: 1px solid #394969;
+                border-radius: 999px;
+                padding: 6px 10px;
+                z-index: 6;
+            }
+            button {
+                background: var(--mint);
+                color: #081b20;
+                border: 0;
+                border-radius: 999px;
+                padding: 8px 14px;
+                font-size: 12px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            button:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+            #counter {
+                font-size: 12px;
+                color: #e7edff;
+                min-width: 48px;
+                text-align: center;
+            }
+            @media (max-width: 620px) {
+                :root {
+                    --slide-w: 96vw;
+                    --slide-h: calc(var(--slide-w) * 9/16);
+                }
+                .deck {
+                    padding: 8px 6px 68px;
+                }
+                .slide {
+                    border-radius: 10px;
+                    padding: 3.2vw;
+                }
+                .grid.three {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+                .card {
+                    padding: 7px;
+                }
+                .card p,
+                .card li {
+                    font-size: clamp(8px, 1.6vw, 11px);
+                }
+                p,
+                li {
+                    font-size: clamp(9px, 1.8vw, 12px);
+                }
+                h1 {
+                    font-size: clamp(20px, 4.5vw, 28px);
+                }
+                h2 {
+                    font-size: clamp(16px, 3.4vw, 22px);
+                }
+                h3 {
+                    font-size: clamp(10px, 2.2vw, 14px);
+                }
+                .callout {
+                    font-size: clamp(8px, 1.6vw, 11px);
+                    padding: 5px 8px;
+                }
+                .footer {
+                    bottom: 5px;
+                }
+            }
+            @media (max-height: 520px) {
+                :root {
+                    --slide-w: min(96vw, calc((100vh - 75px) * 16/9));
+                }
+                .deck {
+                    padding-bottom: 55px;
+                }
+                .slide {
+                    padding: 2.4vw;
+                }
+                .controls {
+                    bottom: 5px;
+                }
+            }
+            @media print {
+                @page {
+                    size: landscape;
+                    margin: 0;
+                }
+                body {
+                    overflow: visible;
+                    background: white;
+                }
+                .deck {
+                    display: block;
+                    height: auto;
+                    padding: 0;
+                }
+                .slide {
+                    display: flex !important;
+                    width: 100vw;
+                    height: 56.25vw;
+                    aspect-ratio: 16/9;
+                    break-after: page;
+                    border: 0;
+                    border-radius: 0;
+                    box-shadow: none;
+                    overflow: hidden;
+                }
+                .controls,
+                .progress {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="progress" id="progress"></div>
+        <main class="deck" aria-label="Lesson slides">
+            <section class="slide active">
+                <div class="kicker">Digital Media • Lesson</div>
+                <h1>Introduction to Video &amp; Audio Editing Software</h1>
+                <p class="subtitle">
+                    A beginner's guide to editing footage, creating motion graphics, and improving sound.
+                </p>
+                <div>
+                    <span class="tag">Video editing</span><span class="tag">Motion graphics</span
+                    ><span class="tag">Audio editing</span>
+                </div>
+                <div class="image-placeholder" style="max-width: 440px">
+                    <div>
+                        <strong>HERO IMAGE PLACEHOLDER</strong>Add a video-editing workstation or editing timeline image
+                        here.<br /><code><!-- Replace this box with an img tag and your image URL --></code>
+                    </div>
+                </div>
+                <div class="footer"><span>Introduction to editing software</span><span>01</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Lesson objectives</div>
+                <h2>What will we learn?</h2>
+                <p>At the end of the lesson, you should be able to:</p>
+                <ul>
+                    <li>Explain the purpose of video and audio editing software.</li>
+                    <li>Identify the main uses of popular editing applications.</li>
+                    <li>Choose suitable software for a media-production task.</li>
+                    <li>Describe the basic steps in an editing workflow.</li>
+                </ul>
+                <div class="footer"><span>Getting started</span><span>02</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">The big idea</div>
+                <h2>What is video editing?</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            Video editing is the process of selecting, arranging, and improving video clips to
+                            communicate a story or message.
+                        </p>
+                        <br />
+                        <p>
+                            Editors can remove unwanted parts, combine shots, add titles, adjust color, and include
+                            music or sound effects.
+                        </p>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>IMAGE PLACEHOLDER</strong>Insert a video timeline screenshot or before-and-after
+                            editing example.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Video editing basics</span><span>03</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">The big idea</div>
+                <h2>What is audio editing?</h2>
+                <div class="split">
+                    <div>
+                        <p>Audio editing is the process of recording, arranging, cleaning, and mixing sound.</p>
+                        <br />
+                        <p>
+                            It helps make dialogue clear, remove unwanted noise, balance music, and add sound effects.
+                        </p>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>IMAGE PLACEHOLDER</strong>Insert an audio waveform or sound-editing workspace
+                            screenshot.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Audio editing basics</span><span>04</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Video editing software</div>
+                <h2>Adobe Premiere Pro</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            <strong>Adobe Premiere Pro</strong> is a professional video editor used to assemble and
+                            refine video projects.
+                        </p>
+                        <ul>
+                            <li>Arrange and trim clips on a timeline.</li>
+                            <li>Add titles, transitions, and effects.</li>
+                            <li>Adjust color and improve video appearance.</li>
+                            <li>Combine video with music and narration.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>PREMIERE PRO IMAGE</strong>Place a screenshot of the Premiere Pro editing workspace
+                            here.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Video editing software</span><span>05</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Video editing software</div>
+                <h2>VEGAS Pro (Sony VEGAS)</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            <strong>VEGAS Pro</strong> is a video and audio editing application with a timeline-based
+                            workflow.
+                        </p>
+                        <ul>
+                            <li>Cut, trim, and arrange video clips.</li>
+                            <li>Work with multiple video and audio tracks.</li>
+                            <li>Apply transitions, effects, and color adjustments.</li>
+                            <li>Produce videos for different platforms.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div><strong>VEGAS PRO IMAGE</strong>Place a screenshot of the VEGAS Pro timeline here.</div>
+                    </div>
+                </div>
+                <div class="footer"><span>Video editing software</span><span>06</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Video editing software</div>
+                <h2>Final Cut Pro</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            <strong>Final Cut Pro</strong> is Apple's professional video-editing application for macOS.
+                        </p>
+                        <ul>
+                            <li>Organize footage and other media.</li>
+                            <li>Edit clips using a magnetic timeline.</li>
+                            <li>Add titles, transitions, and visual effects.</li>
+                            <li>Adjust color and prepare a finished export.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>FINAL CUT PRO IMAGE</strong>Place a screenshot of Final Cut Pro's editing workspace
+                            here.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Video editing software</span><span>07</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Compare the tools</div>
+                <h2>Three popular video editors</h2>
+                <div class="grid three">
+                    <div class="card">
+                        <h3>Premiere Pro</h3>
+                        <p>Video editing, titles, transitions, color work, and integration with other Adobe tools.</p>
+                    </div>
+                    <div class="card">
+                        <h3>VEGAS Pro</h3>
+                        <p>Timeline-based video and audio editing with effects and flexible track editing.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Final Cut Pro</h3>
+                        <p>Apple's video editor for macOS, featuring a magnetic timeline and media organization.</p>
+                    </div>
+                </div>
+                <div class="callout">
+                    All three can be used to edit video. The best choice depends on the project, device, workflow, and
+                    available software.
+                </div>
+                <div class="footer"><span>Compare video editors</span><span>08</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Editing workspace</div>
+                <h2>What is a timeline?</h2>
+                <div class="split">
+                    <div>
+                        <p>The timeline is where clips are arranged in the order they will appear.</p>
+                        <ul>
+                            <li>Video tracks contain video clips and images.</li>
+                            <li>Audio tracks contain dialogue, music, and effects.</li>
+                            <li>Clip position determines when media appears or plays.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>TIMELINE IMAGE</strong>Insert a labeled timeline screenshot. You can add arrows or
+                            labels to identify tracks.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Editing workspace</span><span>09</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Motion graphics and visual effects</div>
+                <h2>Adobe After Effects</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            <strong>Adobe After Effects</strong> is used to create animated graphics and visual effects.
+                        </p>
+                        <ul>
+                            <li>Animate text and titles.</li>
+                            <li>Create logo animations.</li>
+                            <li>Combine visual layers (compositing).</li>
+                            <li>Add motion graphics and special effects.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>AFTER EFFECTS IMAGE</strong>Insert an animated title, motion graphic, or After
+                            Effects workspace screenshot.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Motion graphics</span><span>10</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">After Effects in practice</div>
+                <h2>When should you use it?</h2>
+                <p>Use After Effects when a video needs designed movement or layered visual effects.</p>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Animated title</h3>
+                        <p>Make a title appear, move, or fade into a scene.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Logo animation</h3>
+                        <p>Animate a logo for an opening or closing sequence.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Motion infographic</h3>
+                        <p>Bring shapes, numbers, and labels to life.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Visual effects</h3>
+                        <p>Combine layers to create a specific visual look.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>Motion graphics</span><span>11</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Audio editing software</div>
+                <h2>Adobe Audition</h2>
+                <div class="split">
+                    <div>
+                        <p>
+                            <strong>Adobe Audition</strong> is an audio workstation used to record, edit, repair, and
+                            mix sound.
+                        </p>
+                        <ul>
+                            <li>Record narration or voice-over.</li>
+                            <li>Trim audio and remove mistakes.</li>
+                            <li>Reduce unwanted background noise.</li>
+                            <li>Balance dialogue, music, and sound effects.</li>
+                        </ul>
+                    </div>
+                    <div class="image-placeholder">
+                        <div>
+                            <strong>AUDITION IMAGE</strong>Insert an Adobe Audition waveform or multitrack workspace
+                            screenshot.
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><span>Audio editing</span><span>12</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Audio editing in practice</div>
+                <h2>Why does good audio matter?</h2>
+                <div class="grid three">
+                    <div class="card">
+                        <h3>Clear speech</h3>
+                        <p>Viewers can understand the speaker's message.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Balanced levels</h3>
+                        <p>Music and effects do not overpower dialogue.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Clean sound</h3>
+                        <p>Unwanted noise and distracting sounds are reduced.</p>
+                    </div>
+                </div>
+                <div class="image-placeholder" style="max-width: 620px">
+                    <div>
+                        <strong>IMAGE PLACEHOLDER</strong>Insert a waveform before-and-after audio cleanup example.
+                    </div>
+                </div>
+                <div class="footer"><span>Audio editing</span><span>13</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Choose the right software</div>
+                <h2>Which tool would you use?</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Edit a short film</h3>
+                        <p>Premiere Pro, VEGAS Pro, or Final Cut Pro.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Animate a logo</h3>
+                        <p>After Effects.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Clean recorded narration</h3>
+                        <p>Adobe Audition.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Complete a video project</h3>
+                        <p>Use an editor together with graphics and audio tools when needed.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>Choosing tools</span><span>14</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Production workflow</div>
+                <h2>From raw media to final video</h2>
+                <div class="flow">
+                    <span class="step">Plan</span><span class="arrow">→</span><span class="step">Import</span
+                    ><span class="arrow">→</span><span class="step">Edit clips</span>
+                </div>
+                <div class="flow">
+                    <span class="step">Add graphics</span><span class="arrow">→</span
+                    ><span class="step">Improve audio</span><span class="arrow">→</span><span class="step">Export</span>
+                </div>
+                <p>Each stage helps turn separate media files into one complete production.</p>
+                <div class="image-placeholder" style="max-width: 620px">
+                    <div><strong>WORKFLOW IMAGE</strong>Optional: add a simple production workflow graphic here.</div>
+                </div>
+                <div class="footer"><span>Editing workflow</span><span>15</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Good editing habits</div>
+                <h2>Work carefully and responsibly</h2>
+                <ul>
+                    <li>Keep project files and media organized.</li>
+                    <li>Save your work and make backup copies.</li>
+                    <li>Use effects only when they support the message.</li>
+                    <li>Use media that you own or have permission to use.</li>
+                    <li>Check audio levels and video playback before submitting.</li>
+                </ul>
+                <div class="footer"><span>Good practice</span><span>16</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Individual activity • 30–40 minutes</div>
+                <h2>Plan a 60-second school promo</h2>
+                <p>
+                    <strong>Your task:</strong> Independently plan a one-minute promotional video for your school,
+                    class, club, or a school event. You are creating an editing plan, not the finished video.
+                </p>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Part A — Storyboard</h3>
+                        <ol>
+                            <li>Write a title and main message.</li>
+                            <li>Plan six shots in order.</li>
+                            <li>For each shot, write what viewers will see.</li>
+                        </ol>
+                    </div>
+                    <div class="card">
+                        <h3>Part B — Software plan</h3>
+                        <ol>
+                            <li>Choose one video editor.</li>
+                            <li>Decide whether After Effects is needed.</li>
+                            <li>Decide how Audition could improve the sound.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="callout">Work individually. Submit your own answers and storyboard.</div>
+                <div class="footer"><span>Individual activity</span><span>17</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Individual activity • Submission</div>
+                <h2>What you must submit</h2>
+                <ol>
+                    <li>A title and one-sentence message for your promo.</li>
+                    <li>A six-shot storyboard or shot list.</li>
+                    <li>A simple beginning, middle, and ending timeline plan.</li>
+                    <li>Your selected software and a reason for each choice.</li>
+                    <li>A short reflection: identify one editing challenge and explain how you would solve it.</li>
+                </ol>
+                <h3>Assessment • 20 points</h3>
+                <div class="grid">
+                    <div class="card">
+                        <p>Storyboard and sequence — <strong>5 points</strong></p>
+                    </div>
+                    <div class="card">
+                        <p>Appropriate software choices — <strong>5 points</strong></p>
+                    </div>
+                    <div class="card">
+                        <p>Audio and graphics plan — <strong>5 points</strong></p>
+                    </div>
+                    <div class="card">
+                        <p>Explanation and reflection — <strong>5 points</strong></p>
+                    </div>
+                </div>
+                <div class="footer"><span>Individual activity</span><span>18</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="kicker">Review</div>
+                <h2>Check your understanding</h2>
+                <ol>
+                    <li>What is the purpose of a video-editing timeline?</li>
+                    <li>Name two examples of video-editing software.</li>
+                    <li>What kind of work is After Effects used for?</li>
+                    <li>How can Audition improve a video's sound?</li>
+                    <li>Why should you review the exported video?</li>
+                </ol>
+                <p class="subtitle">
+                    Remember: choose the right tool for the task, and use editing to make the message clearer.
+                </p>
+                <div class="footer"><span>End of lesson</span><span>19</span></div>
+            </section>
+        </main>
+        <nav class="controls" aria-label="Slide controls">
+            <button id="prev" type="button">← Back</button>
+            <span id="counter">1 / 19</span>
+            <button id="next" type="button">Next →</button>
+            <button id="print" type="button">Print</button>
+        </nav>
+        <script>
+            const slides = [...document.querySelectorAll(".slide")];
+            let current = 0;
+            const counter = document.getElementById("counter");
+            const progress = document.getElementById("progress");
+            function showSlide(index) {
+                current = Math.max(0, Math.min(index, slides.length - 1));
+                slides.forEach((s, i) => s.classList.toggle("active", i === current));
+                counter.textContent = `${current + 1} / ${slides.length}`;
+                progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+                document.getElementById("prev").disabled = current === 0;
+                document.getElementById("next").disabled = current === slides.length - 1;
+            }
+            document.getElementById("prev").addEventListener("click", () => showSlide(current - 1));
+            document.getElementById("next").addEventListener("click", () => showSlide(current + 1));
+            document.getElementById("print").addEventListener("click", () => window.print());
+            document.addEventListener("keydown", (e) => {
+                if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+                    e.preventDefault();
+                    showSlide(current + 1);
+                }
+                if (["ArrowLeft", "PageUp"].includes(e.key)) {
+                    e.preventDefault();
+                    showSlide(current - 1);
+                }
+                if (e.key === "Home") showSlide(0);
+                if (e.key === "End") showSlide(slides.length - 1);
+            });
+            showSlide(0);
+        </script>
+    </body>
+</html>

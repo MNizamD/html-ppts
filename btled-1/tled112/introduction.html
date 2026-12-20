@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Week 2 — Digital Workspace & Productivity</title>
+        <style>
+            :root {
+                --navy: #14213d;
+                --blue: #315bd6;
+                --cyan: #61c9d7;
+                --ink: #1b2942;
+                --muted: #68758c;
+                --bg: #f5f7fb;
+                --line: #dce3ee;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                font-family: Inter, Arial, sans-serif;
+                background: #e9edf5;
+                color: var(--ink);
+            }
+            .app {
+                height: 100dvh;
+                width: 100vw;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 10px;
+                gap: 10px;
+            }
+            .stage {
+                width: min(100vw, 177.7778dvh);
+                max-height: calc(100dvh - 64px);
+                aspect-ratio: 16/9;
+                position: relative;
+                overflow: hidden;
+                background: var(--bg);
+                box-shadow: 0 16px 50px #17294a2b;
+                border-radius: 12px;
+                container-type: size;
+            }
+            .slide {
+                display: none;
+                position: absolute;
+                inset: 0;
+                padding: 5.4% 6.3%;
+                font-size: clamp(12px, 1.35cqw, 22px);
+                background: var(--bg);
+                overflow: hidden;
+            }
+            .slide.active {
+                display: flex;
+                flex-direction: column;
+            }
+            .slide.cover {
+                background: linear-gradient(120deg, #101b32, #1c3970 65%, #315bd6);
+                color: #fff;
+            }
+            .eyebrow {
+                font-size: 0.68em;
+                text-transform: uppercase;
+                letter-spacing: 0.17em;
+                font-weight: 800;
+                color: var(--blue);
+                margin: 0 0 1.3em;
+            }
+            .cover .eyebrow {
+                color: #7de0e8;
+            }
+            h1 {
+                font-size: 3.35em;
+                line-height: 1.02;
+                letter-spacing: -0.045em;
+                margin: 0 0 0.35em;
+                max-width: 11ch;
+            }
+            h2 {
+                font-size: 2.45em;
+                line-height: 1.06;
+                letter-spacing: -0.04em;
+                margin: 0 0 0.45em;
+                max-width: 18ch;
+            }
+            h3 {
+                font-size: 1.05em;
+                margin: 0 0 0.4em;
+            }
+            p {
+                font-size: 1em;
+                line-height: 1.48;
+                color: var(--muted);
+                margin: 0 0 0.75em;
+            }
+            .cover p {
+                color: #d5e1f7;
+            }
+            .lead {
+                font-size: 1.18em;
+                max-width: 43ch;
+            }
+            .accent {
+                color: var(--blue);
+            }
+            .cover .accent {
+                color: #8de5ec;
+            }
+            .layout {
+                display: grid;
+                grid-template-columns: 1fr 0.92fr;
+                gap: 5%;
+                align-items: center;
+                flex: 1;
+                min-height: 0;
+            }
+            .layout.equal {
+                grid-template-columns: 1fr 1fr;
+            }
+            .copy {
+                min-width: 0;
+            }
+            .visual {
+                height: 100%;
+                min-height: 0;
+                max-height: 100%;
+                border-radius: 17px;
+                overflow: hidden;
+                background: #e1e8f3;
+            }
+            .visual img {
+                width: 100%;
+                height: 100%;
+                display: block;
+                object-fit: cover;
+            }
+            .visual.placeholder {
+                display: grid;
+                place-items: center;
+                text-align: center;
+                border: 2px dashed #9eacc2;
+                background: repeating-linear-gradient(135deg, #edf1f8, #edf1f8 10px, #e6ecf5 10px, #e6ecf5 20px);
+                color: #6d7b91;
+                padding: 1em;
+            }
+            .visual.placeholder b {
+                display: block;
+                color: #53637d;
+                margin-bottom: 0.3em;
+            }
+            .cover .visual {
+                background: #ffffff12;
+                border: 1px solid #ffffff55;
+            }
+            .cover .visual.placeholder {
+                background: #ffffff12;
+                color: #d5e1f7;
+            }
+            .cover .visual.placeholder b {
+                color: #fff;
+            }
+            .pills {
+                display: flex;
+                gap: 0.55em;
+                flex-wrap: wrap;
+                margin-top: 1.1em;
+            }
+            .pill {
+                border: 1px solid #ffffff55;
+                border-radius: 30px;
+                padding: 0.5em 0.8em;
+                font-size: 0.72em;
+                color: #e6efff;
+            }
+            .points {
+                display: grid;
+                gap: 0.75em;
+                margin-top: 0.4em;
+            }
+            .point {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 13px;
+                padding: 0.85em 1em;
+                display: flex;
+                gap: 0.8em;
+                align-items: flex-start;
+            }
+            .num {
+                flex: none;
+                width: 2em;
+                height: 2em;
+                border-radius: 9px;
+                background: #eaf0ff;
+                color: var(--blue);
+                display: grid;
+                place-items: center;
+                font-size: 0.8em;
+                font-weight: 800;
+            }
+            .point p {
+                font-size: 0.83em;
+                margin: 0;
+            }
+            .point strong {
+                display: block;
+                margin-bottom: 0.15em;
+            }
+            .note {
+                padding: 0.85em 1em;
+                border-left: 4px solid var(--cyan);
+                background: #e9f5f8;
+                border-radius: 0 10px 10px 0;
+                font-size: 0.85em;
+                line-height: 1.45;
+                margin-top: 1em;
+                color: #38566a;
+            }
+            .sample {
+                background: #14213d;
+                color: #eef4ff;
+                border-radius: 14px;
+                padding: 1.1em 1.25em;
+                font:
+                    0.88em/1.85 ui-monospace,
+                    monospace;
+                overflow-wrap: anywhere;
+            }
+            .good {
+                color: #85e0bf;
+            }
+            .bad {
+                color: #ffaaaa;
+            }
+            .tiles {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.8em;
+                margin-top: 1em;
+            }
+            .tile {
+                background: white;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                padding: 1em;
+                min-width: 0;
+            }
+            .tile .symbol {
+                font-size: 1.6em;
+                margin-bottom: 0.5em;
+            }
+            .tile p {
+                font-size: 0.8em;
+                margin: 0;
+            }
+            .tile h3 {
+                font-size: 0.95em;
+            }
+            .footer {
+                position: absolute;
+                left: 6.3%;
+                right: 6.3%;
+                bottom: 2.5%;
+                display: flex;
+                justify-content: space-between;
+                color: #8290a5;
+                font-size: 0.62em;
+                letter-spacing: 0.06em;
+            }
+            .cover .footer {
+                color: #c7d7f2;
+            }
+            .controls {
+                width: min(100vw, 177.7778dvh);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 13px;
+                color: #53627b;
+            }
+            .controls button {
+                border: 0;
+                border-radius: 8px;
+                background: white;
+                padding: 8px 13px;
+                font: inherit;
+                color: #203452;
+                cursor: pointer;
+            }
+            .controls button:disabled {
+                opacity: 0.35;
+                cursor: default;
+            }
+            .counter {
+                min-width: 50px;
+                text-align: center;
+                font-variant-numeric: tabular-nums;
+            }
+            .bar {
+                height: 3px;
+                flex: 1;
+                background: #d4ddea;
+                border-radius: 5px;
+                overflow: hidden;
+            }
+            .bar span {
+                display: block;
+                height: 100%;
+                background: var(--blue);
+                width: 0;
+            }
+            .hint {
+                font-size: 11px;
+                color: #77859a;
+            }
+            @media (max-width: 600px) {
+                .app {
+                    padding: 0;
+                    gap: 5px;
+                }
+                .stage {
+                    width: 100vw;
+                    max-height: none;
+                    border-radius: 0;
+                }
+                .controls {
+                    width: 100%;
+                    padding: 0 8px;
+                }
+                .hint {
+                    display: none;
+                }
+                .slide {
+                    padding: 5%;
+                }
+                .footer {
+                    left: 5%;
+                    right: 5%;
+                }
+            }
+            @media print {
+                @page {
+                    size: 13.333in 7.5in;
+                    margin: 0;
+                }
+                html,
+                body {
+                    height: auto;
+                    overflow: visible;
+                    background: white;
+                }
+                .app {
+                    display: block;
+                    padding: 0;
+                    height: auto;
+                }
+                .stage {
+                    width: 13.333in;
+                    height: 7.5in;
+                    max-height: none;
+                    border-radius: 0;
+                    box-shadow: none;
+                    overflow: visible;
+                }
+                .slide {
+                    display: flex !important;
+                    position: relative;
+                    width: 13.333in;
+                    height: 7.5in;
+                    page-break-after: always;
+                    break-after: page;
+                    font-size: 18px;
+                }
+                .controls {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <main class="stage" id="stage">
+                <section class="slide cover active">
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="eyebrow">Week 02 · Digital skills</p>
+                            <h1>Digital Workspace <span class="accent">&amp;</span> Productivity</h1>
+                            <p class="lead">Build better habits for managing files, folders, and cloud storage.</p>
+                            <div class="pills">
+                                <span class="pill">LESSON PRESENTATION</span><span class="pill">16:9 FORMAT</span>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85"
+                                alt="Laptop and digital workspace"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>WEEK 2 · DIGITAL WORKSPACE</span><span>01 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">01 · Learning outcomes</p>
+                    <h2>What will you learn?</h2>
+                    <div class="layout">
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">1</span>
+                                <p>
+                                    <strong>Understand organization</strong>Explain why a tidy digital workspace
+                                    matters.
+                                </p>
+                            </div>
+                            <div class="point">
+                                <span class="num">2</span>
+                                <p>
+                                    <strong>Manage files</strong>Create, rename, copy, move, and delete files and
+                                    folders.
+                                </p>
+                            </div>
+                            <div class="point">
+                                <span class="num">3</span>
+                                <p><strong>Name files properly</strong>Use clear and consistent file names.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">4</span>
+                                <p><strong>Use cloud storage</strong>Upload, download, and share files online.</p>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85"
+                                alt="Student working on a laptop"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>LEARNING OUTCOMES</span><span>02 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">02 · Digital workspace</p>
+                    <h2>What is a digital workspace?</h2>
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="lead">
+                                It is the digital environment where you create, store, and access your work.
+                            </p>
+                            <div class="tiles">
+                                <div class="tile">
+                                    <div class="symbol">📁</div>
+                                    <h3>Files</h3>
+                                    <p>Documents, photos, and projects.</p>
+                                </div>
+                                <div class="tile">
+                                    <div class="symbol">🗂️</div>
+                                    <h3>Folders</h3>
+                                    <p>Places to group related files.</p>
+                                </div>
+                                <div class="tile">
+                                    <div class="symbol">☁️</div>
+                                    <h3>Online tools</h3>
+                                    <p>Apps and cloud storage services.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85"
+                                alt="Neat modern workspace"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>DIGITAL WORKSPACE</span><span>03 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">03 · Why organization matters</p>
+                    <h2>Less searching. More doing.</h2>
+                    <div class="layout">
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Save time</strong>Find the right file without searching everywhere.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Reduce mistakes</strong>Avoid using old or duplicate versions.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Work smoothly</strong>Make it easier to study and collaborate.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Stay prepared</strong>Keep important work in a predictable place.</p>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=85"
+                                alt="Organized office desks"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>DIGITAL WORKSPACE</span><span>04 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">04 · File and folder management</p>
+                    <h2>Files live inside folders.</h2>
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="lead">Use folders to group files by subject, project, or purpose.</p>
+                            <div class="sample">
+                                📁 School<br />&nbsp;&nbsp;📁 Digital-Literacy<br />&nbsp;&nbsp;&nbsp;&nbsp;📁
+                                Week-02<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 Lesson-Notes.docx<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄
+                                Activity.xlsx<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 Images
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85"
+                                alt="Computer file management"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>FILES &amp; FOLDERS</span><span>05 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">05 · File actions</p>
+                    <h2>Five actions to know</h2>
+                    <div class="tiles">
+                        <div class="tile">
+                            <div class="symbol">➕</div>
+                            <h3>Create</h3>
+                            <p>Make a new file or folder.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">✏️</div>
+                            <h3>Rename</h3>
+                            <p>Change its name to something clear.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">📑</div>
+                            <h3>Copy</h3>
+                            <p>Create another version of an item.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">📂</div>
+                            <h3>Move</h3>
+                            <p>Place it in a different folder.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">🗑️</div>
+                            <h3>Delete</h3>
+                            <p>Remove an item you no longer need.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">🔎</div>
+                            <h3>Check first</h3>
+                            <p>Confirm the item before deleting or moving.</p>
+                        </div>
+                    </div>
+                    <div class="footer"><span>FILES &amp; FOLDERS</span><span>06 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">06 · File naming conventions</p>
+                    <h2>Give every file a useful name.</h2>
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="lead">A good name tells you what the file contains before you open it.</p>
+                            <div class="sample">2026-12-20_DigitalLit_Notes_v1.docx</div>
+                            <div class="note">
+                                Tip: Use dates, subject names, task names, and version numbers consistently.
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://preview.redd.it/same-book-different-heights-v0-9iz5bwgz1oth1.jpg?width=640&crop=smart&auto=webp&s=5028c6d78330d07b0535f098b7d87fc41574abd5"
+                                alt="Notebook and planning materials"
+                                onerror="
+                                    this.src =
+                                        'https://images.unsplash.com/photo-1455390582262-044c0a5b6b8b?auto=format&fit=crop&w=1200&q=85'
+                                "
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>FILE NAMING</span><span>07 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">07 · Naming examples</p>
+                    <h2>Which file name is better?</h2>
+                    <div class="layout equal">
+                        <div class="tile">
+                            <p class="bad"><strong>LESS HELPFUL</strong></p>
+                            <h3>finalfinal_NEW.docx</h3>
+                            <p>It does not explain the topic, date, or version clearly.</p>
+                        </div>
+                        <div class="tile">
+                            <p class="good"><strong>MORE HELPFUL</strong></p>
+                            <h3>2026-12-20_Week02_Notes_v2.docx</h3>
+                            <p>It is descriptive, consistent, and easier to sort.</p>
+                        </div>
+                    </div>
+                    <div class="note">Avoid vague names such as “document1” or “latest”.</div>
+                    <div class="footer"><span>FILE NAMING</span><span>08 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">08 · Cloud storage</p>
+                    <h2>What is cloud storage?</h2>
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="lead">
+                                Cloud storage saves your files online instead of keeping them only on one device.
+                            </p>
+                            <div class="points">
+                                <div class="point">
+                                    <span class="num">1</span>
+                                    <p><strong>Store online</strong>Your files are kept on remote servers.</p>
+                                </div>
+                                <div class="point">
+                                    <span class="num">2</span>
+                                    <p>
+                                        <strong>Access anywhere</strong>Open files on supported devices with internet
+                                        access.
+                                    </p>
+                                </div>
+                                <div class="point">
+                                    <span class="num">3</span>
+                                    <p><strong>Share easily</strong>Give others access when needed.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://static.wixstatic.com/media/931ec0_df8168af12da4178a71a67c35156e6f5~mv2.jpg/v1/fill/w_752,h_476,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/931ec0_df8168af12da4178a71a67c35156e6f5~mv2.jpg"
+                                alt="Cloud technology and connected devices"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLOUD STORAGE</span><span>09 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">09 · Benefits</p>
+                    <h2>Why use cloud storage?</h2>
+                    <div class="layout">
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Access across devices</strong>Continue work on another computer or phone.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Share files</strong>Send access instead of large attachments.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Collaborate</strong>Work together on supported files.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">✓</span>
+                                <p><strong>Extra backup</strong>Keep a copy separate from your device.</p>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://thumbs.dreamstime.com/b/cloud-storage-computing-as-service-concept-data-devices-stored-53013851.jpg"
+                                alt="Team collaborating at computers"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLOUD STORAGE</span><span>10 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">10 · Cloud platforms</p>
+                    <h2>Google Drive and OneDrive</h2>
+                    <div class="layout equal">
+                        <div class="tile">
+                            <div class="symbol">🔺</div>
+                            <h3>Google Drive</h3>
+                            <p>Cloud storage connected to a Google account.</p>
+                            <div class="note">Works with Google Docs, Sheets, and Slides.</div>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">☁️</div>
+                            <h3>Microsoft OneDrive</h3>
+                            <p>Cloud storage connected to a Microsoft account.</p>
+                            <div class="note">Works with Word, Excel, and PowerPoint.</div>
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLOUD PLATFORMS</span><span>11 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">11 · Uploading files</p>
+                    <h2>Put a file in the cloud.</h2>
+                    <div class="layout">
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">1</span>
+                                <p><strong>Open your cloud drive</strong>Sign in to your account.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">2</span>
+                                <p><strong>Choose Upload</strong>Select a file or folder from your device.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">3</span>
+                                <p><strong>Wait for completion</strong>Check that the file appears in your drive.</p>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://static0.howtogeekimages.com/wordpress/wp-content/uploads/2021/11/3-uploading-files.png?q=50&fit=crop&w=649&dpr=1.5"
+                                alt="Using a laptop for uploading files"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLOUD OPERATIONS</span><span>12 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">12 · Downloading files</p>
+                    <h2>Save a cloud file to your device.</h2>
+                    <div class="layout">
+                        <div class="copy">
+                            <p class="lead">Downloading creates a local copy that you can access from your device.</p>
+                            <div class="points">
+                                <div class="point">
+                                    <span class="num">1</span>
+                                    <p><strong>Find the file</strong>Open the folder where it is stored.</p>
+                                </div>
+                                <div class="point">
+                                    <span class="num">2</span>
+                                    <p><strong>Choose Download</strong>Use the file menu or download option.</p>
+                                </div>
+                                <div class="point">
+                                    <span class="num">3</span>
+                                    <p>
+                                        <strong>Check the location</strong>Look in your Downloads folder or chosen
+                                        destination.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="visual">
+                            <img
+                                src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=85"
+                                alt="Laptop computer on a desk"
+                            />
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLOUD OPERATIONS</span><span>13 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">13 · Sharing files</p>
+                    <h2>Share carefully.</h2>
+                    <div class="layout">
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">1</span>
+                                <p><strong>Select Share</strong>Choose the file or folder you want to share.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">2</span>
+                                <p>
+                                    <strong>Choose recipients</strong>Enter the correct email address or create a link.
+                                </p>
+                            </div>
+                            <div class="point">
+                                <span class="num">3</span>
+                                <p><strong>Set permissions</strong>Give only the access the person needs.</p>
+                            </div>
+                        </div>
+                        <div class="copy">
+                            <div class="tile">
+                                <h3>Viewer</h3>
+                                <p>Can view the file.</p>
+                            </div>
+                            <div class="tile" style="margin-top: 0.6em">
+                                <h3>Commenter</h3>
+                                <p>Can add comments where supported.</p>
+                            </div>
+                            <div class="tile" style="margin-top: 0.6em">
+                                <h3>Editor</h3>
+                                <p>Can make changes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="note">
+                        Never share your password. Avoid public links for private or sensitive files.
+                    </div>
+                    <div class="footer"><span>CLOUD OPERATIONS</span><span>14 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">14 · Hands-on activity</p>
+                    <h2>Build your folder system.</h2>
+                    <div class="layout equal">
+                        <div class="copy">
+                            <p class="lead">Create a folder named <strong>Digital-Workspace</strong>.</p>
+                            <div class="sample">
+                                📁 Digital-Workspace<br />&nbsp;&nbsp;📁 Documents<br />&nbsp;&nbsp;📁 Activities<br />&nbsp;&nbsp;📁
+                                Images
+                            </div>
+                        </div>
+                        <div class="copy points">
+                            <div class="point">
+                                <span class="num">1</span>
+                                <p>Create the main folder and three subfolders.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">2</span>
+                                <p>Add a sample file and rename it clearly.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">3</span>
+                                <p>Upload your work to Google Drive or OneDrive.</p>
+                            </div>
+                            <div class="point">
+                                <span class="num">4</span>
+                                <p>Share one file with the required permission.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer"><span>CLASS ACTIVITY</span><span>15 / 16</span></div>
+                </section>
+
+                <section class="slide">
+                    <p class="eyebrow">15 · Review</p>
+                    <h2>Keep these habits.</h2>
+                    <div class="tiles">
+                        <div class="tile">
+                            <div class="symbol">🗂️</div>
+                            <h3>Organize</h3>
+                            <p>Use folders that make sense.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">🏷️</div>
+                            <h3>Name clearly</h3>
+                            <p>Use descriptive, consistent file names.</p>
+                        </div>
+                        <div class="tile">
+                            <div class="symbol">☁️</div>
+                            <h3>Store safely</h3>
+                            <p>Use cloud storage and check sharing settings.</p>
+                        </div>
+                    </div>
+                    <div class="note">
+                        <strong>Exit question:</strong> What is one change you will make to improve your digital
+                        workspace?
+                    </div>
+                    <div class="visual" style="height: 34%; margin-top: 1em">
+                        <img
+                            src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85"
+                            alt="Bright organized workspace"
+                        />
+                    </div>
+                    <div class="footer"><span>END OF WEEK 2 LESSON</span><span>16 / 16</span></div>
+                </section>
+            </main>
+            <div class="controls">
+                <button id="prev">← Prev</button><span class="counter" id="counter">1 / 16</span
+                ><button id="next">Next →</button>
+                <div class="bar"><span id="progress"></span></div>
+                <span class="hint">← → navigate · F fullscreen · Print to PDF</span>
+            </div>
+        </div>
+        <script>
+            (() => {
+                const slides = [...document.querySelectorAll(".slide")],
+                    prev = document.getElementById("prev"),
+                    next = document.getElementById("next"),
+                    counter = document.getElementById("counter"),
+                    progress = document.getElementById("progress");
+                let i = 0;
+                function show(n) {
+                    i = Math.max(0, Math.min(slides.length - 1, n));
+                    slides.forEach((s, k) => s.classList.toggle("active", k === i));
+                    counter.textContent = `${i + 1} / ${slides.length}`;
+                    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+                    prev.disabled = i === 0;
+                    next.disabled = i === slides.length - 1;
+                }
+                prev.onclick = () => show(i - 1);
+                next.onclick = () => show(i + 1);
+                document.addEventListener("keydown", (e) => {
+                    if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+                        e.preventDefault();
+                        show(i + 1);
+                    }
+                    if (["ArrowLeft", "PageUp"].includes(e.key)) {
+                        e.preventDefault();
+                        show(i - 1);
+                    }
+                    if (e.key === "Home") show(0);
+                    if (e.key === "End") show(slides.length - 1);
+                    if (e.key.toLowerCase() === "f") {
+                        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                        else document.exitFullscreen?.();
+                    }
+                });
+                let start = 0;
+                const stage = document.getElementById("stage");
+                stage.addEventListener("touchstart", (e) => (start = e.changedTouches[0].screenX), { passive: true });
+                stage.addEventListener(
+                    "touchend",
+                    (e) => {
+                        let d = e.changedTouches[0].screenX - start;
+                        if (Math.abs(d) > 45) show(i + (d < 0 ? 1 : -1));
+                    },
+                    { passive: true },
+                );
+                show(0);
+            })();
+        </script>
+    </body>
+</html>
