@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Introduction to Information and Communication Technology</title>
+        <style>
+            :root {
+                --navy: #10243a;
+                --blue: #176b87;
+                --teal: #28a6a1;
+                --gold: #f2b84b;
+                --ink: #183044;
+                --muted: #617486;
+                --paper: #f6f8fb;
+                --white: #fff;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                font-family: Arial, Helvetica, sans-serif;
+                background: #071522;
+                color: var(--ink);
+            }
+            body {
+                display: grid;
+                place-items: center;
+            }
+            .presentation {
+                width: 100vw;
+                height: 100vh;
+                display: grid;
+                place-items: center;
+                position: relative;
+            }
+            /* The slide itself is ALWAYS 16:9. Its contents scale with the slide using cqi units. */
+            .slide {
+                width: min(100vw, 177.7778vh);
+                height: min(100vh, 56.25vw);
+                aspect-ratio: 16 / 9;
+                container-type: size;
+                position: absolute;
+                inset: 50% auto auto 50%;
+                transform: translate(-50%, -50%);
+                display: none;
+                overflow: hidden;
+                padding: 5.2cqi 6.2cqi;
+                background: var(--paper);
+            }
+            .slide.active {
+                display: block;
+                animation: appear 0.28s ease-out;
+            }
+            @keyframes appear {
+                from {
+                    opacity: 0.55;
+                    transform: translate(-50%, -49.5%);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate(-50%, -50%);
+                }
+            }
+            .slide.dark {
+                background: linear-gradient(130deg, #10243a 0%, #174d68 100%);
+                color: white;
+            }
+            .slide::after {
+                content: "";
+                position: absolute;
+                width: 24cqi;
+                height: 24cqi;
+                border: 1px solid rgba(40, 166, 161, 0.18);
+                border-radius: 50%;
+                right: -11cqi;
+                bottom: -14cqi;
+                pointer-events: none;
+            }
+            .eyebrow {
+                font-size: 1.15cqi;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                font-weight: 700;
+                color: var(--teal);
+                margin: 0 0 1.4cqi;
+            }
+            .dark .eyebrow {
+                color: #80e0d7;
+            }
+            h1 {
+                font-size: 5.1cqi;
+                line-height: 1.02;
+                letter-spacing: -0.04em;
+                margin: 0 0 2cqi;
+                max-width: 78cqi;
+            }
+            h2 {
+                font-size: 3.25cqi;
+                line-height: 1.08;
+                letter-spacing: -0.025em;
+                margin: 0 0 2.4cqi;
+            }
+            h3 {
+                font-size: 1.75cqi;
+                margin: 0 0 0.8cqi;
+            }
+            p,
+            li {
+                font-size: 1.55cqi;
+                line-height: 1.42;
+            }
+            p {
+                margin: 0.5cqi 0 1cqi;
+            }
+            ul,
+            ol {
+                margin: 0.5cqi 0 0;
+                padding-left: 2.2cqi;
+            }
+            li {
+                margin: 0.55cqi 0;
+            }
+            .subtitle {
+                font-size: 2cqi;
+                line-height: 1.35;
+                color: #d7e8ef;
+                max-width: 60cqi;
+            }
+            .muted {
+                color: var(--muted);
+            }
+            .dark .muted {
+                color: #d0e2eb;
+            }
+            .accent {
+                color: var(--blue);
+            }
+            .dark .accent {
+                color: #8de1d8;
+            }
+            .rule {
+                width: 7cqi;
+                height: 0.55cqi;
+                background: var(--gold);
+                border-radius: 9px;
+                margin: 2.3cqi 0;
+            }
+            .footer {
+                position: absolute;
+                left: 6.2cqi;
+                right: 6.2cqi;
+                bottom: 2.2cqi;
+                display: flex;
+                justify-content: space-between;
+                font-size: 1cqi;
+                color: #7b8c9b;
+            }
+            .dark .footer {
+                color: #b7ceda;
+            }
+            .pill {
+                display: inline-block;
+                padding: 0.7cqi 1.2cqi;
+                border-radius: 99px;
+                background: #e3f2f1;
+                color: #176b70;
+                font-size: 1.15cqi;
+                font-weight: 700;
+                margin: 0.4cqi 0.35cqi 0.4cqi 0;
+            }
+            .layout {
+                display: grid;
+                grid-template-columns: 1.05fr 0.95fr;
+                gap: 4cqi;
+                align-items: center;
+                height: 100%;
+            }
+            .layout.equal {
+                grid-template-columns: 1fr 1fr;
+            }
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5cqi;
+            }
+            .cards.three {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .card {
+                background: white;
+                border: 1px solid #e1e8ee;
+                border-radius: 1.2cqi;
+                padding: 1.65cqi;
+                min-height: 12cqi;
+                box-shadow: 0 0.5cqi 1.5cqi rgba(20, 50, 70, 0.045);
+            }
+            .card p {
+                font-size: 1.25cqi;
+                color: var(--muted);
+                margin: 0.3cqi 0 0;
+            }
+            .number {
+                display: grid;
+                place-items: center;
+                width: 3.1cqi;
+                height: 3.1cqi;
+                border-radius: 50%;
+                background: #e4f4f2;
+                color: #176b70;
+                font-size: 1.4cqi;
+                font-weight: 800;
+                margin-bottom: 1cqi;
+            }
+            .visual {
+                width: 100%;
+                height: 100%;
+                min-height: 27cqi;
+                max-height: 39cqi;
+                object-fit: cover;
+                border-radius: 1.4cqi;
+                background: #dce7ed;
+            }
+            .image-frame {
+                position: relative;
+                height: 35cqi;
+                border-radius: 1.4cqi;
+                overflow: hidden;
+                background: #dce7ed;
+            }
+            .image-frame img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+            .image-caption {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1cqi 1.3cqi;
+                background: linear-gradient(transparent, rgba(5, 25, 38, 0.78));
+                color: white;
+                font-size: 1.05cqi;
+            }
+            .placeholder {
+                height: 30cqi;
+                border: 2px dashed #8ca9b8;
+                background: #eaf0f4;
+                border-radius: 1.4cqi;
+                display: grid;
+                place-items: center;
+                text-align: center;
+                padding: 2cqi;
+                color: #526b7b;
+            }
+            .placeholder strong {
+                display: block;
+                font-size: 1.5cqi;
+                margin-bottom: 0.6cqi;
+            }
+            .placeholder span {
+                font-size: 1.05cqi;
+            }
+            .big-quote {
+                font-size: 2.7cqi;
+                line-height: 1.22;
+                font-weight: 700;
+                max-width: 77cqi;
+            }
+            .tagline {
+                color: #c8e1e9;
+                font-size: 1.3cqi;
+                margin-top: 3cqi;
+            }
+            .two-col-list {
+                columns: 2;
+                column-gap: 4cqi;
+            }
+            .two-col-list li {
+                break-inside: avoid;
+            }
+            .quiz-item {
+                background: #fff;
+                border-left: 0.45cqi solid var(--teal);
+                padding: 1cqi 1.5cqi;
+                border-radius: 0.6cqi;
+                margin: 0.8cqi 0;
+                font-size: 1.35cqi;
+                line-height: 1.35;
+            }
+            .quiz-item b {
+                color: var(--blue);
+                margin-right: 0.5cqi;
+            }
+            .special {
+                display: flex;
+                align-items: center;
+                gap: 1.2cqi;
+                margin: 1.15cqi 0;
+            }
+            .special .symbol {
+                flex: 0 0 3.5cqi;
+                height: 3.5cqi;
+                border-radius: 0.9cqi;
+                display: grid;
+                place-items: center;
+                background: #e4f4f2;
+                font-size: 1.65cqi;
+            }
+            .special p {
+                font-size: 1.25cqi;
+                margin: 0;
+                color: var(--muted);
+            }
+            .controls {
+                position: fixed;
+                z-index: 20;
+                bottom: 14px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 12px;
+                background: rgba(5, 20, 32, 0.82);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 30px;
+                color: white;
+                backdrop-filter: blur(10px);
+            }
+            .controls button {
+                border: 0;
+                color: white;
+                background: #176b87;
+                border-radius: 20px;
+                padding: 8px 15px;
+                font-size: 13px;
+                cursor: pointer;
+            }
+            .controls button:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+            #counter {
+                min-width: 58px;
+                text-align: center;
+                font-size: 12px;
+            }
+            .progress {
+                position: fixed;
+                z-index: 30;
+                bottom: 0;
+                left: 0;
+                height: 3px;
+                background: var(--teal);
+                width: 0;
+                transition: width 0.2s;
+            }
+            @media print {
+                html,
+                body {
+                    overflow: visible;
+                    background: white;
+                    display: block;
+                }
+                .presentation {
+                    display: block;
+                    height: auto;
+                }
+                .slide {
+                    display: block !important;
+                    position: relative;
+                    inset: auto;
+                    transform: none;
+                    width: 100%;
+                    height: auto;
+                    aspect-ratio: 16/9;
+                    page-break-after: always;
+                    animation: none;
+                }
+                .controls,
+                .progress {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="presentation">
+            <section class="slide dark active">
+                <div class="eyebrow">Lesson 01 · Digital foundations</div>
+                <h1>
+                    Introduction to<br /><span style="color: #80e0d7">Information and</span><br />Communication
+                    Technology
+                </h1>
+                <div class="rule"></div>
+                <p class="subtitle">
+                    Understanding the tools, systems, and skills that connect people, information, education, and work.
+                </p>
+                <p class="tagline">TLE / BTLED · Teaching and Learning Presentation</p>
+                <div class="footer"><span>INTRODUCTION TO ICT</span><span>01</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Start here</div>
+                <h2>Why are we learning about ICT?</h2>
+                <div class="layout">
+                    <div>
+                        <p class="big-quote">Technology is no longer separate from everyday life.</p>
+                        <p class="muted">
+                            We use it to communicate, find information, solve problems, create products, and learn new
+                            skills.
+                        </p>
+                        <div class="rule"></div>
+                        <p>
+                            <b>Essential question:</b> How can ICT help us become more effective learners, teachers, and
+                            workers?
+                        </p>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://globalfocusmagazine.com/wp-content/uploads/2020/02/Engaging_with_technology-scaled.jpg"
+                            alt="People using digital devices"
+                        />
+                        <div class="image-caption">Image: people using digital technology</div>
+                    </div>
+                </div>
+                <div class="footer"><span>INTRODUCTION TO ICT</span><span>02</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Learning objectives</div>
+                <h2>By the end of the lesson, you should be able to…</h2>
+                <div class="cards">
+                    <div class="card">
+                        <div class="number">01</div>
+                        <h3>Define ICT</h3>
+                        <p>Explain what Information and Communication Technology means.</p>
+                    </div>
+                    <div class="card">
+                        <div class="number">02</div>
+                        <h3>Explain its scope</h3>
+                        <p>Describe where ICT is used and why it matters.</p>
+                    </div>
+                    <div class="card">
+                        <div class="number">03</div>
+                        <h3>Identify components</h3>
+                        <p>Recognize the major parts that make ICT work.</p>
+                    </div>
+                    <div class="card">
+                        <div class="number">04</div>
+                        <h3>Connect ICT to life</h3>
+                        <p>Describe its role in society, education, and livelihood.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>LEARNING OBJECTIVES</span><span>03</span></div>
+            </section>
+
+            <section class="slide dark">
+                <div class="eyebrow">Lesson roadmap</div>
+                <h2>Our learning journey</h2>
+                <div class="layout equal">
+                    <div>
+                        <ol>
+                            <li>Meaning and definition of ICT</li>
+                            <li>Scope and importance</li>
+                            <li>Major components</li>
+                            <li>ICT in society and education</li>
+                            <li>ICT in TLE / BTLED specializations</li>
+                            <li>Activities, assessment, and reflection</li>
+                        </ol>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=85"
+                            alt="Students learning with technology"
+                        />
+                        <div class="image-caption">Learning through connected technology</div>
+                    </div>
+                </div>
+                <div class="footer"><span>LESSON ROADMAP</span><span>04</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">01 · Definition</div>
+                <h2>What is ICT?</h2>
+                <div class="layout">
+                    <div>
+                        <p class="big-quote">
+                            <span class="accent">Information and Communication Technology (ICT)</span> refers to the
+                            digital technologies used to create, collect, store, process, retrieve, and communicate
+                            information.
+                        </p>
+                        <p class="muted">
+                            It includes devices, software, networks, and services that help people work with information
+                            and communicate with others.
+                        </p>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85"
+                            alt="Electronic circuit board"
+                        />
+                        <div class="image-caption">Digital devices and electronic systems</div>
+                    </div>
+                </div>
+                <div class="footer"><span>DEFINITION OF ICT</span><span>05</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Make the term meaningful</div>
+                <h2>Breaking down the words</h2>
+                <div class="cards three">
+                    <div class="card">
+                        <div class="number">I</div>
+                        <h3>Information</h3>
+                        <p>Facts and data that have meaning, such as text, images, numbers, and videos.</p>
+                    </div>
+                    <div class="card">
+                        <div class="number">C</div>
+                        <h3>Communication</h3>
+                        <p>Sharing messages, ideas, and information between people or devices.</p>
+                    </div>
+                    <div class="card">
+                        <div class="number">T</div>
+                        <h3>Technology</h3>
+                        <p>Tools, systems, and methods used to perform tasks and solve problems.</p>
+                    </div>
+                </div>
+                <div class="rule"></div>
+                <p>
+                    <b>Think about it:</b> When you send a photo to a classmate, where do you see information,
+                    communication, and technology?
+                </p>
+                <div class="footer"><span>DEFINITION OF ICT</span><span>06</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">02 · Scope</div>
+                <h2>What is the scope of ICT?</h2>
+                <p class="muted">ICT is used in many areas of life—not only in computers or the internet.</p>
+                <div class="cards three">
+                    <div class="card">
+                        <h3>Communication</h3>
+                        <p>Email, messaging, video calls, and social platforms.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Information</h3>
+                        <p>Search engines, digital libraries, databases, and online news.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Education</h3>
+                        <p>Learning platforms, digital lessons, and online assessment.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Business</h3>
+                        <p>Online selling, digital payments, inventory, and marketing.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Public services</h3>
+                        <p>Online government services, records, and announcements.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Work and industry</h3>
+                        <p>Design, automation, monitoring, and digital production.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>SCOPE OF ICT</span><span>07</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">02 · Importance</div>
+                <h2>Why is ICT important?</h2>
+                <div class="layout equal">
+                    <div>
+                        <div class="special">
+                            <div class="symbol">⚡</div>
+                            <div>
+                                <h3>Speed and efficiency</h3>
+                                <p>Completes many tasks faster and reduces repetitive work.</p>
+                            </div>
+                        </div>
+                        <div class="special">
+                            <div class="symbol">🌐</div>
+                            <div>
+                                <h3>Access to information</h3>
+                                <p>Connects users to resources and knowledge from many places.</p>
+                            </div>
+                        </div>
+                        <div class="special">
+                            <div class="symbol">🤝</div>
+                            <div>
+                                <h3>Connection and collaboration</h3>
+                                <p>Helps people communicate and work together across distance.</p>
+                            </div>
+                        </div>
+                        <div class="special">
+                            <div class="symbol">💡</div>
+                            <div>
+                                <h3>Creativity and innovation</h3>
+                                <p>Supports new ideas, digital content, and solutions.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://karnavatiuniversity.edu.in/wp-content/uploads/2024/06/Trends-in-Information-and-Communication-Technology.jpg"
+                            alt="Team collaborating around a computer"
+                        />
+                        <div class="image-caption">ICT supports teamwork and productivity</div>
+                    </div>
+                </div>
+                <div class="footer"><span>IMPORTANCE OF ICT</span><span>08</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">03 · Components</div>
+                <h2>Major components of ICT</h2>
+                <div class="cards">
+                    <div class="card">
+                        <h3>Hardware</h3>
+                        <p>Physical devices: computers, phones, printers, routers, and projectors.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Software</h3>
+                        <p>Programs and applications: operating systems, browsers, and office tools.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Networks</h3>
+                        <p>Connections that allow devices to exchange data, such as Wi-Fi and the internet.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Data and information</h3>
+                        <p>Digital content that is collected, processed, stored, and shared.</p>
+                    </div>
+                    <div class="card">
+                        <h3>People and processes</h3>
+                        <p>Users, ICT professionals, and the procedures used to operate systems.</p>
+                    </div>
+                    <div class="card" style="background: #e8f5f4; border-color: #c9e8e5">
+                        <h3>Remember</h3>
+                        <p>ICT works best when its components work together.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>COMPONENTS OF ICT</span><span>09</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Components in action</div>
+                <h2>Example: sending an email</h2>
+                <div class="layout">
+                    <div>
+                        <ol>
+                            <li><b>Hardware:</b> You use a phone or computer.</li>
+                            <li><b>Software:</b> An email app helps you write the message.</li>
+                            <li><b>Network:</b> The internet sends the message.</li>
+                            <li><b>Data:</b> Your text and attached files are the information.</li>
+                            <li><b>People and process:</b> You send it; the recipient opens and reads it.</li>
+                        </ol>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://blog.flock.com/hs-fs/hubfs/What%20is%20Business%20Email.png?width=1354&height=904&name=What%20is%20Business%20Email.png"
+                            alt="emails"
+                        />
+                    </div>
+                </div>
+                <div class="footer"><span>COMPONENTS OF ICT</span><span>10</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">04 · ICT in society</div>
+                <h2>How does ICT affect society?</h2>
+                <div class="layout">
+                    <div>
+                        <ul>
+                            <li>Connects families, friends, and communities.</li>
+                            <li>Provides access to news, public information, and services.</li>
+                            <li>Supports business transactions and employment opportunities.</li>
+                            <li>Helps communities share alerts and respond to emergencies.</li>
+                            <li>Influences culture, relationships, and the way people participate in society.</li>
+                        </ul>
+                        <p class="muted">
+                            <b>Important:</b> ICT also brings challenges such as misinformation, privacy risks,
+                            cyberbullying, and unequal access.
+                        </p>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85"
+                            alt="People collaborating"
+                        />
+                        <div class="image-caption">Digital connection in communities and workplaces</div>
+                    </div>
+                </div>
+                <div class="footer"><span>ICT IN SOCIETY</span><span>11</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">05 · ICT in education</div>
+                <h2>How does ICT support teaching and learning?</h2>
+                <div class="cards three">
+                    <div class="card">
+                        <h3>Access</h3>
+                        <p>Digital books, videos, websites, and learning resources.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Engagement</h3>
+                        <p>Interactive presentations, simulations, and educational games.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Communication</h3>
+                        <p>Learning management systems, email, and class group spaces.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Assessment</h3>
+                        <p>Online quizzes, digital portfolios, and feedback tools.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Inclusion</h3>
+                        <p>Captions, screen readers, and adjustable learning materials.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Teacher productivity</h3>
+                        <p>Lesson planning, presentations, records, and collaboration.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>ICT IN EDUCATION</span><span>12</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">ICT and responsible learning</div>
+                <h2>Use technology wisely</h2>
+                <div class="layout equal">
+                    <div>
+                        <p class="big-quote">Digital tools are useful when they support a clear learning purpose.</p>
+                        <ul>
+                            <li>Check whether online information is reliable.</li>
+                            <li>Respect copyright and give credit to sources.</li>
+                            <li>Protect passwords and personal information.</li>
+                            <li>Communicate respectfully online.</li>
+                            <li>Balance screen use with hands-on learning.</li>
+                        </ul>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://www.eschoolnews.com/files/2020/09/digital-learning-tools.jpg"
+                            alt="Digital learning"
+                        />
+                        <div class="image-caption">Responsible and purposeful technology use</div>
+                    </div>
+                </div>
+                <div class="footer"><span>ICT IN EDUCATION</span><span>13</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">06 · TLE / BTLED</div>
+                <h2>ICT in TLE / BTLED specializations</h2>
+                <p class="muted">
+                    Digital tools can support planning, production, documentation, marketing, and assessment in
+                    different specializations.
+                </p>
+                <div class="cards">
+                    <div class="card">
+                        <h3>Home Economics</h3>
+                        <p>Recipe videos, menu costing spreadsheets, digital sewing patterns, and online promotion.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Information and Communications Technology</h3>
+                        <p>Computer systems, productivity software, web tools, coding, and digital design.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Industrial Arts</h3>
+                        <p>Computer-aided design, digital measurement, project documentation, and safety videos.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Agri-Fishery Arts</h3>
+                        <p>Weather apps, farm records, crop information, digital monitoring, and market updates.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>ICT IN TLE / BTLED</span><span>14</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Livelihood and work</div>
+                <h2>ICT can create livelihood opportunities</h2>
+                <div class="layout">
+                    <div>
+                        <ul>
+                            <li>Online selling and digital marketing</li>
+                            <li>Graphic design and content creation</li>
+                            <li>Online tutoring and virtual assistance</li>
+                            <li>Computer repair and technical support</li>
+                            <li>Digital services for small businesses</li>
+                        </ul>
+                        <div class="rule"></div>
+                        <p>
+                            <b>Key idea:</b> Combining technical skills with communication, creativity, and
+                            problem-solving can improve employability.
+                        </p>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://img-cdn.inc.com/image/upload/f_webp,c_fit,w_1920,q_auto/images/panoramic/getty_477569935_75057.jpg"
+                            alt="Small business team working"
+                        />
+                        <div class="image-caption">ICT skills can support work and entrepreneurship</div>
+                    </div>
+                </div>
+                <div class="footer"><span>ICT AND LIVELIHOOD</span><span>15</span></div>
+            </section>
+
+            <section class="slide dark">
+                <div class="eyebrow">Class activity 01</div>
+                <h2>Think–Pair–Share</h2>
+                <div class="layout equal">
+                    <div>
+                        <h3>What ICT tools do you use every day?</h3>
+                        <ol>
+                            <li><b>Think:</b> List three ICT tools or services you use.</li>
+                            <li><b>Pair:</b> Share your list with a classmate.</li>
+                            <li><b>Share:</b> Explain what each tool helps you do.</li>
+                        </ol>
+                        <p class="tagline">Be ready to give one example to the class.</p>
+                    </div>
+                    <div class="image-frame">
+                        <img
+                            src="https://s45271.pcdn.co/wp-content/uploads/2015/11/group-discussion.151207.jpg"
+                            alt="student discussing"
+                        />
+                    </div>
+                </div>
+                <div class="footer"><span>CLASS ACTIVITY</span><span>16</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Class activity 02 · Group work</div>
+                <h2>ICT in our BTLED specializations</h2>
+                <div class="layout equal">
+                    <div>
+                        <ol>
+                            <li>Form a small group.</li>
+                            <li>Choose or receive a TLE / BTLED specialization.</li>
+                            <li>Identify at least <b>three ICT tools</b> used in that field.</li>
+                            <li>Explain what each tool is used for.</li>
+                            <li>Prepare a short report or visual output.</li>
+                        </ol>
+                        <p class="muted">Be specific: name the tool and describe the task it helps accomplish.</p>
+                    </div>
+                    <div class="image-frame">
+                        <img src="https://www.teachermagazine.com/assets/images/teacher/_800x418_crop_center-center_82_none/Motivation_and_improve_student_outcomes.jpg?mtime=1594270714" alt="output">
+                    </div>
+                </div>
+                <div class="footer"><span>CLASS ACTIVITY</span><span>17</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Knowledge check</div>
+                <h2>Quick review</h2>
+                <div class="cards">
+                    <div class="card">
+                        <h3>Define</h3>
+                        <p>What does ICT stand for?</p>
+                    </div>
+                    <div class="card">
+                        <h3>Explain</h3>
+                        <p>Give two areas where ICT is used.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Identify</h3>
+                        <p>Name three major components of ICT.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Apply</h3>
+                        <p>Give one example of ICT in your specialization.</p>
+                    </div>
+                </div>
+                <div class="rule"></div>
+                <p class="muted">Use your own words. Support your answers with everyday examples.</p>
+                <div class="footer"><span>KNOWLEDGE CHECK</span><span>18</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Assessment · 15-item quiz</div>
+                <h2>Check your understanding</h2>
+                <div class="quiz-item"><b>1.</b> What does ICT stand for?</div>
+                <div class="quiz-item"><b>2.</b> In your own words, define ICT.</div>
+                <div class="quiz-item"><b>3.</b> Which component refers to physical devices?</div>
+                <div class="quiz-item"><b>4.</b> What is the role of software in an ICT system?</div>
+                <div class="quiz-item"><b>5.</b> Give one example of a network technology.</div>
+                <div class="quiz-item"><b>6.</b> Name one way ICT supports communication.</div>
+                <div class="quiz-item"><b>7.</b> Give one example of ICT used in education.</div>
+                <div class="quiz-item"><b>8.</b> State one benefit of ICT in society.</div>
+                <div class="footer"><span>ASSESSMENT</span><span>19</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Assessment · 15-item quiz</div>
+                <h2>Check your understanding</h2>
+                <div class="quiz-item"><b>9.</b> Give one risk or challenge associated with ICT.</div>
+                <div class="quiz-item"><b>10.</b> How can ICT help a small business?</div>
+                <div class="quiz-item"><b>11.</b> Name one ICT tool used in Home Economics.</div>
+                <div class="quiz-item"><b>12.</b> Give one ICT application in Industrial Arts.</div>
+                <div class="quiz-item"><b>13.</b> How can ICT support Agri-Fishery Arts?</div>
+                <div class="quiz-item"><b>14.</b> Why should users check online information?</div>
+                <div class="quiz-item"><b>15.</b> Describe one way ICT can improve teaching and learning.</div>
+                <div class="footer"><span>ASSESSMENT</span><span>20</span></div>
+            </section>
+
+            <section class="slide">
+                <div class="eyebrow">Reflection</div>
+                <h2>Think beyond the screen</h2>
+                <p class="big-quote">“How can ICT improve teaching and learning?”</p>
+                <div class="rule"></div>
+                <p>Write a short reflection of 3–5 sentences. Include:</p>
+                <ul>
+                    <li>One ICT tool you would use as a future teacher or worker.</li>
+                    <li>How it could help learners or improve a task.</li>
+                    <li>One responsibility or challenge to keep in mind.</li>
+                </ul>
+                <div class="footer"><span>REFLECTION</span><span>21</span></div>
+            </section>
+
+            <section class="slide dark">
+                <div class="eyebrow">Key takeaways</div>
+                <h2>What should we remember?</h2>
+                <div class="cards">
+                    <div class="card">
+                        <h3>ICT is more than computers</h3>
+                        <p>It includes technologies for handling and communicating information.</p>
+                    </div>
+                    <div class="card">
+                        <h3>ICT is everywhere</h3>
+                        <p>It supports society, education, business, and livelihood.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Components work together</h3>
+                        <p>Hardware, software, networks, data, people, and processes.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Use it responsibly</h3>
+                        <p>Be safe, thoughtful, ethical, and purposeful online.</p>
+                    </div>
+                </div>
+                <div class="footer"><span>SUMMARY</span><span>22</span></div>
+            </section>
+
+            <section class="slide dark">
+                <div class="eyebrow">End of lesson</div>
+                <h1>Thank you!</h1>
+                <div class="rule"></div>
+                <p class="subtitle">
+                    Technology becomes powerful when we use it to learn, create, communicate, and improve lives.
+                </p>
+                <p class="tagline">Questions · Comments · Sharing</p>
+                <div class="footer"><span>INTRODUCTION TO ICT</span><span>23</span></div>
+            </section>
+        </div>
+        <div class="controls">
+            <button id="prev" aria-label="Previous slide">← Prev</button>
+            <span id="counter">1 / 23</span>
+            <button id="next" aria-label="Next slide">Next →</button>
+            <button id="fullscreen" title="Toggle fullscreen">⛶</button>
+        </div>
+        <div class="progress" id="progress"></div>
+        <script>
+            (() => {
+                const slides = [...document.querySelectorAll(".slide")];
+                const prev = document.getElementById("prev");
+                const next = document.getElementById("next");
+                const counter = document.getElementById("counter");
+                const progress = document.getElementById("progress");
+                let current = 0;
+                function show(index) {
+                    current = Math.max(0, Math.min(slides.length - 1, index));
+                    slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+                    counter.textContent = `${current + 1} / ${slides.length}`;
+                    progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+                    prev.disabled = current === 0;
+                    next.disabled = current === slides.length - 1;
+                }
+                prev.addEventListener("click", () => show(current - 1));
+                next.addEventListener("click", () => show(current + 1));
+                document.getElementById("fullscreen").addEventListener("click", () => {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+                    else document.exitFullscreen?.();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+                        e.preventDefault();
+                        show(current + 1);
+                    }
+                    if (["ArrowLeft", "PageUp"].includes(e.key)) {
+                        e.preventDefault();
+                        show(current - 1);
+                    }
+                    if (e.key === "Home") show(0);
+                    if (e.key === "End") show(slides.length - 1);
+                });
+                show(0);
+            })();
+        </script>
+    </body>
+</html>
